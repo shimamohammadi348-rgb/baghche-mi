@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>باغچه‌ی میـ | شیما محمدی - دبستان دانش</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(#bfe9ff,#fff6d6);display:flex;justify-content:center;align-items:center;padding:12px}
+.card{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:18px;text-align:center;box-shadow:0 10px 30px #0002}
+h1{color:#2e7d32;margin:8px 0}
+.by{color:#6d4c41;margin-top:14px}
+input{width:100%;padding:12px;font-size:1.1rem;text-align:center;border:3px solid #a5d6a7;border-radius:16px;margin:14px 0}
+button{border:0;border-radius:16px;cursor:pointer;font-size:1.3rem;font-weight:bold;padding:14px}
+.main{background:#43a047;color:#fff;width:100%}
+.hide{display:none}
+#pic{font-size:5rem;line-height:1.3}
+#q{font-size:2rem;font-weight:bold;margin:8px 0;min-height:3rem}
+#opts{display:grid;gap:10px}
+#opts button{background:#ffe0b2;color:#4e342e}
+#opts button.ok{background:#a5d6a7}
+#opts button.no{background:#ffcdd2}
+#msg{min-height:1.8rem;margin:10px 0;font-weight:bold;color:#2e7d32}
+#garden{min-height:64px;background:#8d6e63;border-top:10px solid #7cb342;border-radius:14px;font-size:1.7rem;padding:6px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="card" id="start">
+  <div style="font-size:4rem">🌱</div>
+  <h1>باغچه‌ی میـ</h1>
+  <p>هر جواب درست، یک گل در باغچه‌ات می‌کارد!</p>
+  <input id="name" placeholder="نام خودت را بنویس">
+  <button class="main" id="go">شروع بازی</button>
+  <p class="by">طراح: شیما محمدی - دبستان دانش</p>
+</div>
+<div class="card hide" id="game">
+  <p id="info"></p>
+  <div id="pic"></div>
+  <div id="q"></div>
+  <div id="opts"></div>
+  <div id="msg"></div>
+  <div id="garden"></div>
+</div>
+<div class="card hide" id="end">
+  <div style="font-size:4rem">🏆</div>
+  <h1>آفرین!</h1>
+  <p id="result"></p>
+  <div id="final" style="font-size:2rem;margin:12px 0"></div>
+  <button class="main" id="again">دوباره بازی کن</button>
+</div>
+<script>
+// [تصویر، جای خالی، گزینه‌ی درست، کلمه یا جمله‌ی کامل]
+const P = ['میـ','ما','مو'];
+const words = [
+ ['🍇','ـــوه','میـ','میوه'], ['🐒','ـــمون','میـ','میمون'], ['🦐','ـــگو','میـ','میگو'],
+ ['📌','ـــخ','میـ','میخ'], ['🍌','ـــز','مو','موز'], ['🐭','ـــش','مو','موش'],
+ ['🌙','ـــه','ما','ماه'], ['🚗','ـــشین','ما','ماشین']
+];
+const verbs = [
+ ['🌱','من گل ـــ','می‌کارم','من گل می‌کارم'], ['💧','من آب ـــ','می‌نوشم','من آب می‌نوشم'],
+ ['📖','من کتاب ـــ','می‌خوانم','من کتاب می‌خوانم'], ['✏️','من مشق ـــ','می‌نویسم','من مشق می‌نویسم']
+];
+const V = verbs.map(v => v[2]);
+const flowers = ['🌷','🌻','🌹','🌼','🌸','🌺'];
+const $ = id => document.getElementById(id);
+const mix = a => [...a].sort(() => Math.random() - 0.5);
+let list, i, mistakes, locked;
+function show(id){ ['start','game','end'].forEach(x => $(x).classList.toggle('hide', x !== id)); }
+function start(){
+  list = [...mix(words).map(w => [...w, P]), ...mix(verbs).map(v => [...v, V])];
+  i = 0; mistakes = 0; $('garden').textContent = ''; show('game'); ask();
+}
+function ask(){
+  const [pic, blank, answer, full, options] = list[i];
+  const name = $('name').value.trim();
+  locked = false;
+  $('info').textContent = (name ? name + ' | ' : '') + `سؤال ${(i+1).toLocaleString('fa')} از ${list.length.toLocaleString('fa')}`;
+  $('pic').textContent = pic; $('q').textContent = blank; $('msg').textContent = ''; $('opts').innerHTML = '';
+  mix(options).forEach(o => {
+    const b = document.createElement('button'); b.textContent = o;
+    b.onclick = () => {
+      if (locked) return;
+      if (o !== answer) { mistakes++; b.className = 'no'; b.disabled = true; $('msg').textContent = 'دوباره تلاش کن 🙂'; return; }
+      locked = true; b.className = 'ok'; $('q').textContent = full; $('msg').textContent = 'آفرین! 🌟';
+      $('garden').textContent += flowers[i % flowers.length];
+      setTimeout(() => { i++; i < list.length ? ask() : finish(); }, 1300);
+    };
+    $('opts').appendChild(b);
+  });
+}
+function finish(){
+  const name = $('name').value.trim();
+  $('result').textContent = (name ? name + ' جان، ' : '') + `باغچه‌ات پر از گل شد! تعداد اشتباه: ${mistakes.toLocaleString('fa')}`;
+  $('final').textContent = $('garden').textContent; show('end');
+}
+$('go').onclick = start; $('again').onclick = start;
+</script>
+</body>
+</html>
